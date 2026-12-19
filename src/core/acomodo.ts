@@ -39,7 +39,7 @@ export function acomodar(e: Esquema): Esquema {
       pos.set(t.id, { x, y });
       y += alto(t) + 40;
     }
-    x += ANCHO + 120;
+    x += ANCHO + 90;
   }
   return { ...e, tablas: e.tablas.map((t) => ({ ...t, ...pos.get(t.id)! })) };
 }

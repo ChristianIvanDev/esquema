@@ -30,7 +30,7 @@ const chromePath = [
 if (!chromePath) throw new Error('No encontré Chrome. Indica la ruta con la variable CHROME.');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const perfil = mkdtempSync(join(tmpdir(), 'activo-capturas-'));
+const perfil = mkdtempSync(join(tmpdir(), 'esquema-capturas-'));
 const chrome = spawn(chromePath, ['--headless=new', '--hide-scrollbars', '--no-first-run', `--remote-debugging-port=${PORT}`, `--user-data-dir=${perfil}`, 'about:blank']);
 const limite = setTimeout(() => { console.error('Se tardó demasiado.'); cerrar(1); }, 90_000);
 
@@ -94,18 +94,23 @@ try {
   await cdp('Page.enable');
   await cdp('Runtime.enable');
   // El descargo ya aceptado, para que no tape las capturas
-  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('activo:descargo:v1', '2026-12-18') } catch {}" });
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('esquema:descargo:v1', '2026-12-18') } catch {}" });
   for (const modo of ['claro', 'oscuro']) {
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: modo === 'claro' ? 'light' : 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp('Page.navigate', { url: BASE });
-    await esperar(`document.fonts.status === 'loaded' && !!document.querySelector('.grafica__grupo')`);
+    await esperar(`document.fonts.status === 'loaded' && !!document.querySelector('.ficha')`);
     await js(`document.querySelector('.ejemplo')?.remove()`);
-    await region(`grafica-${modo}`, 'section[aria-labelledby=grafica-titulo]');
-    await region(`ejercicio-${modo}`, 'section[aria-labelledby=ejercicio-titulo]');
-    await js(`document.querySelectorAll('.activo').forEach((f, i) => { if (i > 1) f.remove(); })`);
-    await region(`activos-${modo}`, 'section[aria-labelledby=activos-titulo]');
-    await region(`principal-${modo}`, '.cabecera', 'section[aria-labelledby=grafica-titulo]', 0);
+    await sleep(400);
+    await js(`document.querySelectorAll('.lienzo__controles .boton')[3].click()`);
+    await region(`diagrama-${modo}`, '.mesa');
+    await js(`(() => {
+      const h = [...document.querySelectorAll('.ficha__cabeza')].find((b) => b.textContent.startsWith('pedidos'));
+      h.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1 }));
+      h.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1 }));
+    })()`);
+    await region(`tabla-${modo}`, '.mesa');
+    await region(`principal-${modo}`, '.cabecera', '.mesa', 0);
   }
   cerrar(0);
 } catch (e) {
