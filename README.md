@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" width="72" height="72" alt="">
+
 # Esquema
 
 **Dibuja tus tablas, llévate el SQL.** Esquema es un lienzo para diseñar tablas, columnas y relaciones. Escribe el SQL para PostgreSQL, MySQL o SQLite, con las diferencias de cada motor.
