@@ -220,10 +220,12 @@ export const Lienzo = forwardRef<LienzoApi, Props>(function Lienzo({ esquema, se
               onPointerDown={(e) => bajar(e, t.id)}
               onKeyDown={(e) => teclas(e, t)}
               aria-pressed={t.id === seleccion}
-              aria-label={`Tabla ${t.nombre || 'sin nombre'}, ${t.columnas.length} columnas. Flechas para moverla, Enter para editarla.`}
             >
+              <span className="oculto">Tabla </span>
               <span className="ficha__nombre">{t.nombre || 'sin nombre'}</span>
+              <span className="oculto">, </span>
               <span className="ficha__cuenta">{t.columnas.length}</span>
+              <span className="oculto"> columnas. Flechas para moverla, Enter para editarla.</span>
             </button>
             <ul className="ficha__columnas" onPointerDown={(e) => bajar(e, t.id)}>
               {t.columnas.map((c) => (
